@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <!-- 荷台 -->
+  <path d="M40 115 L250 130 L250 205 L55 205 Z" fill="#f97316" stroke="#c2410c" stroke-width="7" stroke-linejoin="round"/>
+  <line x1="105" y1="122" x2="112" y2="205" stroke="#c2410c" stroke-width="5"/>
+  <line x1="170" y1="126" x2="175" y2="205" stroke="#c2410c" stroke-width="5"/>
+  <!-- シャーシ -->
+  <rect x="50" y="205" width="310" height="16" rx="6" fill="#4a5058"/>
+  <!-- キャブ -->
+  <path d="M255 205 L255 130 Q255 118 267 118 L300 118 L322 152 L350 154 Q362 156 362 168 L362 205 Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M268 128 L298 128 L314 152 L268 152 Z" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="4" stroke-linejoin="round"/>
+  <!-- ライト -->
+  <rect x="352" y="176" width="10" height="14" rx="3" fill="#fde68a"/>
+  <!-- タイヤ -->
+  <circle cx="95" cy="228" r="26" fill="#3a4048"/><circle cx="95" cy="228" r="11" fill="#d1d5db"/>
+  <circle cx="155" cy="228" r="26" fill="#3a4048"/><circle cx="155" cy="228" r="11" fill="#d1d5db"/>
+  <circle cx="325" cy="228" r="26" fill="#3a4048"/><circle cx="325" cy="228" r="11" fill="#d1d5db"/>
+</svg>

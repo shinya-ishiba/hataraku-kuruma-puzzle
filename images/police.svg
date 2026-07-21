@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <!-- 赤色灯 -->
+  <rect x="185" y="86" width="34" height="20" rx="6" fill="#ef4444" stroke="#b91c1c" stroke-width="4"/>
+  <!-- キャビン -->
+  <path d="M110 155 Q118 108 165 104 L240 104 Q285 108 300 152 Z" fill="#f8fafc" stroke="#1f2937" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M150 148 Q156 116 172 114 L195 114 L195 148 Z" fill="#bfdbfe" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M207 114 L232 114 Q258 118 268 148 L207 148 Z" fill="#bfdbfe" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
+  <!-- ボディ -->
+  <rect x="45" y="148" width="310" height="52" rx="16" fill="#f8fafc" stroke="#1f2937" stroke-width="6"/>
+  <path d="M48 174 L352 174 L352 186 Q352 200 338 200 L60 200 Q48 200 48 186 Z" fill="#1f2937"/>
+  <!-- ライト -->
+  <rect x="342" y="156" width="11" height="13" rx="3" fill="#fde68a"/>
+  <!-- タイヤ -->
+  <circle cx="115" cy="205" r="25" fill="#3a4048"/><circle cx="115" cy="205" r="10" fill="#d1d5db"/>
+  <circle cx="290" cy="205" r="25" fill="#3a4048"/><circle cx="290" cy="205" r="10" fill="#d1d5db"/>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <!-- アーム -->
+  <line x1="160" y1="175" x2="80" y2="95" stroke="#c98a00" stroke-width="34" stroke-linecap="round"/>
+  <line x1="160" y1="175" x2="80" y2="95" stroke="#f9b915" stroke-width="22" stroke-linecap="round"/>
+  <line x1="80" y1="95" x2="58" y2="185" stroke="#c98a00" stroke-width="30" stroke-linecap="round"/>
+  <line x1="80" y1="95" x2="58" y2="185" stroke="#f9b915" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="80" cy="95" r="9" fill="#a06f00"/>
+  <!-- バケット -->
+  <path d="M70 178 L26 170 Q12 206 38 228 L80 222 Z" fill="#9aa0a8" stroke="#4a5058" stroke-width="6" stroke-linejoin="round"/>
+  <!-- 車体 -->
+  <rect x="140" y="150" width="185" height="70" rx="14" fill="#f9b915" stroke="#c98a00" stroke-width="6"/>
+  <!-- キャビン -->
+  <rect x="235" y="88" width="88" height="92" rx="14" fill="#f9b915" stroke="#c98a00" stroke-width="6"/>
+  <rect x="248" y="102" width="62" height="48" rx="8" fill="#cfeeff" stroke="#7a8a94" stroke-width="5"/>
+  <!-- キャタピラ -->
+  <rect x="120" y="212" width="225" height="58" rx="29" fill="#565d66" stroke="#3a4048" stroke-width="6"/>
+  <circle cx="155" cy="241" r="15" fill="#c9ced4"/>
+  <circle cx="232" cy="241" r="15" fill="#c9ced4"/>
+  <circle cx="310" cy="241" r="15" fill="#c9ced4"/>
+</svg>

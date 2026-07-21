@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>はたらくくるま シルエットパズル</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: "Hiragino Maru Gothic ProN", "BIZ UDGothic", "Yu Gothic", sans-serif;
+    background: linear-gradient(160deg, #cdeeff, #eafff0);
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  img { -webkit-user-drag: none; user-select: none; }
+
+  #app { height: 100%; max-width: 820px; margin: 0 auto; }
+  .screen { display: none; flex-direction: column; height: 100%; }
+  .screen.active { display: flex; }
+
+  .pill-btn {
+    border: none; border-radius: 99px;
+    padding: 10px 16px;
+    font-size: 18px; font-weight: bold; font-family: inherit;
+    color: #fff; cursor: pointer;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.15);
+  }
+  .pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.15); }
+  #homeBtn    { background: #ffb24d; }
+  #backBtn    { background: #ffb24d; }
+  #restartBtn { background: #5ec9f5; }
+
+  /* ---- くるまを えらぶ 画面 ---- */
+  #menu { padding: max(10px, env(safe-area-inset-top)) 14px 14px; overflow-y: auto; }
+  #menu h1 { text-align: center; font-size: 22px; color: #2b8a6b; text-shadow: 0 1px 0 #fff; margin: 4px 0 2px; }
+  #menu .subtitle { text-align: center; font-size: 13px; color: #5a8a78; margin-bottom: 12px; }
+  .car-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .car-btn {
+    border: none; border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.08);
+    padding: 10px 6px 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    cursor: pointer;
+  }
+  .car-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.08); }
+  .car-btn img { width: 100%; aspect-ratio: 4/3; object-fit: contain; }
+  .car-btn span { font-size: 14px; font-weight: bold; color: #4a5568; }
+
+  /* ---- パズル 画面 ---- */
+  #puzzle { background: linear-gradient(160deg, #e8f7ff, #f3fff0); }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: max(10px, env(safe-area-inset-top)) 14px 4px;
+  }
+  #puzzleTitle { text-align: center; font-size: 17px; font-weight: bold; color: #2b8a6b; padding: 2px 0 6px; }
+
+  #boardWrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 16px;
+  }
+  #board {
+    width: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 4 / 3;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 5px;
+    background: #d7dee4;
+    border-radius: 18px;
+    padding: 5px;
+    box-shadow: inset 0 0 0 4px #fff, 0 4px 0 rgba(0,0,0,0.06);
+  }
+  .slot {
+    position: relative;
+    border-radius: 8px;
+    background-color: #fff;
+    overflow: hidden;
+    transition: transform .3s;
+  }
+  .slot .art {
+    position: absolute; inset: 0;
+    background-repeat: no-repeat;
+    filter: brightness(0);
+    opacity: 0.42;
+    transition: filter .3s, opacity .3s;
+  }
+  .slot.hover { box-shadow: 0 0 0 4px #ffb24d inset; }
+  .slot.filled .art { filter: none; opacity: 1; }
+  .slot.shake { animation: shake .4s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-3px); }
+  }
+
+  #tray {
+    display: flex; flex-wrap: wrap; justify-content: center; align-content: center;
+    gap: 10px;
+    padding: 10px 12px max(14px, env(safe-area-inset-bottom));
+    min-height: 108px;
+  }
+  .trayslot {
+    width: 74px; aspect-ratio: 8 / 9;
+    background: rgba(255,255,255,0.55);
+    border: 3px dashed #cbd8e0;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 3px;
+  }
+  .piece {
+    width: 100%; height: 100%;
+    border-radius: 8px;
+    background-color: #fff;
+    background-repeat: no-repeat;
+    box-shadow: 0 3px 4px rgba(0,0,0,0.2);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  /* ---- できた！ ---- */
+  #celebrate {
+    position: fixed; inset: 0;
+    display: none;
+    align-items: center; justify-content: center; flex-direction: column;
+    background: rgba(255, 253, 235, 0.92);
+    z-index: 50;
+  }
+  #celebrate.show { display: flex; }
+  #celebrate .big {
+    font-size: 46px; font-weight: bold; color: #2b8a6b;
+    text-shadow: 0 3px 0 #fff;
+    animation: pop 0.5s ease;
+  }
+  #celebrate .stars { font-size: 40px; margin: 8px 0 20px; animation: pop 0.7s ease; }
+  @keyframes pop {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+  }
+  #celebrate .preview { width: 220px; max-width: 70vw; aspect-ratio: 4/3; object-fit: contain; margin-bottom: 18px; }
+  #celebrate .actions { display: flex; gap: 14px; }
+  #againBtn { background: #9b8cf5; }
+  #nextBtn  { background: #56c992; }
+  .confetti {
+    position: fixed; top: -40px;
+    font-size: 28px;
+    animation: fall linear forwards;
+    z-index: 49;
+    pointer-events: none;
+  }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- くるまを えらぶ 画面 -->
+  <div id="menu" class="screen active">
+    <button id="homeBtn" class="pill-btn">🏠</button>
+    <h1>🚗 はたらくくるま シルエットパズル 🚒</h1>
+    <p class="subtitle">あそびたい くるまを タップしてね</p>
+    <div class="car-grid" id="carGrid"></div>
+  </div>
+
+  <!-- パズル 画面 -->
+  <div id="puzzle" class="screen">
+    <div class="topbar">
+      <button id="backBtn" class="pill-btn">← もどる</button>
+      <button id="restartBtn" class="pill-btn">🔄 もういちど</button>
+    </div>
+    <div id="puzzleTitle"></div>
+    <div id="boardWrap"><div id="board"></div></div>
+    <div id="tray"></div>
+  </div>
+
+</div>
+
+<div id="celebrate">
+  <div class="big">できた！</div>
+  <div class="stars">⭐⭐⭐</div>
+  <img class="preview" id="celebratePreview" src="" alt="">
+  <div class="actions">
+    <button id="againBtn" class="pill-btn">もういちど</button>
+    <button id="nextBtn" class="pill-btn">つぎのくるま ▶</button>
+  </div>
+</div>
+
+<script>
+// ---------- データ ----------
+const CARS = [
+  { id: "shovel",    name: "ショベルカー",     file: "images/shovel.svg" },
+  { id: "dump",      name: "ダンプカー",       file: "images/dump.svg" },
+  { id: "fire",      name: "しょうぼうしゃ",   file: "images/fire.svg" },
+  { id: "police",    name: "パトカー",         file: "images/police.svg" },
+  { id: "ambulance", name: "きゅうきゅうしゃ", file: "images/ambulance.svg" },
+  { id: "mixer",     name: "ミキサーしゃ",     file: "images/mixer.svg" },
+];
+const COLS = 3, ROWS = 2;
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function applySlice(el, file, row, col) {
+  el.style.backgroundImage = `url(${file})`;
+  el.style.backgroundSize = `${COLS * 100}% ${ROWS * 100}%`;
+  el.style.backgroundPosition =
+    `${(col / (COLS - 1)) * 100}% ${(row / (ROWS - 1)) * 100}%`;
+}
+
+// ---------- 音 ----------
+let audioCtx = null;
+function getAC() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function playNotes(freqs, interval, dur, vol, type) {
+  try {
+    const ac = getAC();
+    freqs.forEach((freq, i) => {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.frequency.value = freq;
+      osc.type = type || "sine";
+      gain.gain.setValueAtTime(vol, ac.currentTime + i * interval);
+      gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + i * interval + dur);
+      osc.connect(gain).connect(ac.destination);
+      osc.start(ac.currentTime + i * interval);
+      osc.stop(ac.currentTime + i * interval + dur + 0.05);
+    });
+  } catch (e) { /* 音が出なくても続行 */ }
+}
+const ding = () => playNotes([784, 1047], 0.09, 0.35, 0.18);
+const chime = () => playNotes([523, 659, 784, 1047], 0.12, 0.4, 0.18);
+const buzz = () => playNotes([220, 180], 0.09, 0.22, 0.12, "triangle");
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "ja-JP";
+  u.rate = 0.9;
+  speechSynthesis.speak(u);
+}
+
+// ---------- メニュー ----------
+const menuScreen = document.getElementById("menu");
+const puzzleScreen = document.getElementById("puzzle");
+const carGrid = document.getElementById("carGrid");
+
+CARS.forEach((car, i) => {
+  const btn = document.createElement("button");
+  btn.className = "car-btn";
+  const img = document.createElement("img");
+  img.src = car.file;
+  img.alt = car.name;
+  const label = document.createElement("span");
+  label.textContent = car.name;
+  btn.appendChild(img);
+  btn.appendChild(label);
+  btn.addEventListener("click", () => openPuzzle(i));
+  carGrid.appendChild(btn);
+});
+
+document.getElementById("homeBtn").addEventListener("click", () => location.href = "../");
+document.getElementById("backBtn").addEventListener("click", backToMenu);
+document.getElementById("restartBtn").addEventListener("click", () => startRound(currentCarIndex));
+
+function backToMenu() {
+  celebrateEl.classList.remove("show");
+  puzzleScreen.classList.remove("active");
+  menuScreen.classList.add("active");
+}
+
+// ---------- パズル ----------
+const boardEl = document.getElementById("board");
+const trayEl = document.getElementById("tray");
+const celebrateEl = document.getElementById("celebrate");
+let currentCarIndex = 0;
+let filledCount = 0;
+
+function openPuzzle(index) {
+  currentCarIndex = index;
+  menuScreen.classList.remove("active");
+  puzzleScreen.classList.add("active");
+  startRound(index);
+}
+
+function startRound(index) {
+  currentCarIndex = index;
+  const car = CARS[index];
+  celebrateEl.classList.remove("show");
+  document.getElementById("puzzleTitle").textContent = `🧩 ${car.name} を くみたてよう`;
+  filledCount = 0;
+  boardEl.innerHTML = "";
+  trayEl.innerHTML = "";
+
+  const cells = [];
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) cells.push({ row: r, col: c });
+  }
+
+  for (const cell of cells) {
+    const slot = document.createElement("div");
+    slot.className = "slot";
+    slot.dataset.row = cell.row;
+    slot.dataset.col = cell.col;
+    const art = document.createElement("div");
+    art.className = "art";
+    applySlice(art, car.file, cell.row, cell.col);
+    slot.appendChild(art);
+    boardEl.appendChild(slot);
+  }
+
+  let trayOrder = shuffle(cells);
+  if (trayOrder.every((c, i) => c.row === cells[i].row && c.col === cells[i].col)) {
+    trayOrder = shuffle(cells);
+  }
+  for (const cell of trayOrder) {
+    const trayslot = document.createElement("div");
+    trayslot.className = "trayslot";
+    const piece = document.createElement("div");
+    piece.className = "piece";
+    piece.dataset.row = cell.row;
+    piece.dataset.col = cell.col;
+    applySlice(piece, car.file, cell.row, cell.col);
+    trayslot.appendChild(piece);
+    trayEl.appendChild(trayslot);
+    piece.addEventListener("pointerdown", onPointerDown);
+  }
+}
+
+// ---------- ドラッグ ----------
+let drag = null;
+
+function onPointerDown(e) {
+  const piece = e.currentTarget;
+  if (drag) return;
+  e.preventDefault();
+  const rect = piece.getBoundingClientRect();
+  const trayslot = piece.parentElement;
+  piece.setPointerCapture(e.pointerId);
+  piece.style.position = "fixed";
+  piece.style.left = rect.left + "px";
+  piece.style.top = rect.top + "px";
+  piece.style.width = rect.width + "px";
+  piece.style.height = rect.height + "px";
+  piece.style.zIndex = 1000;
+  piece.style.transition = "none";
+  piece.style.cursor = "grabbing";
+  piece.style.pointerEvents = "none"; // 自分の下にある枠を elementFromPoint で拾えるようにする
+  document.body.appendChild(piece);
+
+  drag = {
+    piece, trayslot,
+    startX: e.clientX, startY: e.clientY,
+    origLeft: rect.left, origTop: rect.top,
+  };
+
+  piece.addEventListener("pointermove", onPointerMove);
+  piece.addEventListener("pointerup", onPointerUp);
+  piece.addEventListener("pointercancel", onPointerUp);
+}
+
+function slotUnder(x, y) {
+  const el = document.elementFromPoint(x, y);
+  return el ? el.closest(".slot") : null;
+}
+
+function onPointerMove(e) {
+  if (!drag) return;
+  const dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+  drag.piece.style.left = (drag.origLeft + dx) + "px";
+  drag.piece.style.top = (drag.origTop + dy) + "px";
+
+  const slot = slotUnder(e.clientX, e.clientY);
+  document.querySelectorAll(".slot.hover").forEach(s => { if (s !== slot) s.classList.remove("hover"); });
+  if (slot && !slot.classList.contains("filled")) slot.classList.add("hover");
+}
+
+function onPointerUp(e) {
+  if (!drag) return;
+  const { piece, trayslot } = drag;
+  piece.removeEventListener("pointermove", onPointerMove);
+  piece.removeEventListener("pointerup", onPointerUp);
+  piece.removeEventListener("pointercancel", onPointerUp);
+  document.querySelectorAll(".slot.hover").forEach(s => s.classList.remove("hover"));
+
+  const slot = slotUnder(e.clientX, e.clientY);
+  drag = null;
+
+  const matches = slot && slot.dataset.row === piece.dataset.row && slot.dataset.col === piece.dataset.col;
+  if (slot && !slot.classList.contains("filled") && matches) {
+    placeCorrect(piece, slot);
+  } else if (slot && !slot.classList.contains("filled")) {
+    wrongDrop(piece, slot, trayslot);
+  } else {
+    returnToTray(piece, trayslot);
+  }
+}
+
+function placeCorrect(piece, slot) {
+  const r = slot.getBoundingClientRect();
+  piece.style.transition = "left .22s ease, top .22s ease, width .22s ease, height .22s ease";
+  piece.style.left = r.left + "px";
+  piece.style.top = r.top + "px";
+  piece.style.width = r.width + "px";
+  piece.style.height = r.height + "px";
+  setTimeout(() => {
+    slot.classList.add("filled");
+    piece.remove();
+    ding();
+    filledCount++;
+    if (filledCount >= COLS * ROWS) {
+      setTimeout(celebrate, 450);
+    }
+  }, 220);
+}
+
+function wrongDrop(piece, slot, trayslot) {
+  buzz();
+  slot.classList.add("shake");
+  setTimeout(() => slot.classList.remove("shake"), 400);
+  returnToTray(piece, trayslot);
+}
+
+function returnToTray(piece, trayslot) {
+  const r = trayslot.getBoundingClientRect();
+  const pad = 3;
+  piece.style.transition = "left .3s ease, top .3s ease, width .3s ease, height .3s ease";
+  piece.style.left = (r.left + pad) + "px";
+  piece.style.top = (r.top + pad) + "px";
+  piece.style.width = (r.width - pad * 2) + "px";
+  piece.style.height = (r.height - pad * 2) + "px";
+  setTimeout(() => {
+    piece.style.position = "static";
+    piece.style.left = piece.style.top = piece.style.width = piece.style.height = "";
+    piece.style.zIndex = "";
+    piece.style.transition = "";
+    piece.style.cursor = "grab";
+    piece.style.pointerEvents = "";
+    trayslot.appendChild(piece);
+  }, 300);
+}
+
+// ---------- できた！ ----------
+function celebrate() {
+  const car = CARS[currentCarIndex];
+  document.getElementById("celebratePreview").src = car.file;
+  celebrateEl.classList.add("show");
+  chime();
+  setTimeout(() => speak(`${car.name}の かんせい！ すごいね！`), 300);
+  dropConfetti();
+}
+
+function dropConfetti() {
+  const pieces = ["⭐", "🌟", "🎉", "🚗", "🚒", "✨"];
+  for (let i = 0; i < 24; i++) {
+    const el = document.createElement("span");
+    el.className = "confetti";
+    el.textContent = pieces[Math.floor(Math.random() * pieces.length)];
+    el.style.left = Math.random() * 100 + "vw";
+    el.style.animationDuration = 1.6 + Math.random() * 1.8 + "s";
+    el.style.animationDelay = Math.random() * 0.6 + "s";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4500);
+  }
+}
+
+document.getElementById("againBtn").addEventListener("click", () => startRound(currentCarIndex));
+document.getElementById("nextBtn").addEventListener("click", () => {
+  startRound((currentCarIndex + 1) % CARS.length);
+});
+</script>
+</body>
+</html>

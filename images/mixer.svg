@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <clipPath id="drum"><rect x="85" y="100" width="155" height="85" rx="40"/></clipPath>
+  </defs>
+  <!-- ドラムの支え -->
+  <path d="M100 199 L128 150 L156 199 Z" fill="#64748b"/>
+  <path d="M185 199 L213 150 L241 199 Z" fill="#64748b"/>
+  <!-- ドラム -->
+  <g transform="rotate(-14 162 142)">
+    <rect x="85" y="100" width="155" height="85" rx="40" fill="#e2e8f0"/>
+    <g clip-path="url(#drum)">
+      <rect x="108" y="95" width="20" height="95" fill="#38bdf8" transform="skewX(-12)" transform-origin="118 142"/>
+      <rect x="152" y="95" width="20" height="95" fill="#38bdf8" transform="skewX(-12)" transform-origin="162 142"/>
+      <rect x="196" y="95" width="20" height="95" fill="#38bdf8" transform="skewX(-12)" transform-origin="206 142"/>
+    </g>
+    <rect x="85" y="100" width="155" height="85" rx="40" fill="none" stroke="#64748b" stroke-width="6"/>
+    <!-- 投入口 -->
+    <path d="M78 120 L88 108 L88 148 L78 138 Z" fill="#94a3b8" stroke="#64748b" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <!-- シャーシ -->
+  <rect x="60" y="199" width="305" height="15" rx="6" fill="#4a5058"/>
+  <!-- キャブ -->
+  <path d="M268 199 L268 128 Q268 116 280 116 L308 116 L328 150 L352 152 Q362 154 362 166 L362 199 Z" fill="#f59e0b" stroke="#b45309" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M282 126 L306 126 L320 150 L282 150 Z" fill="#bfdbfe" stroke="#b45309" stroke-width="4" stroke-linejoin="round"/>
+  <!-- タイヤ -->
+  <circle cx="100" cy="222" r="25" fill="#3a4048"/><circle cx="100" cy="222" r="10" fill="#d1d5db"/>
+  <circle cx="160" cy="222" r="25" fill="#3a4048"/><circle cx="160" cy="222" r="10" fill="#d1d5db"/>
+  <circle cx="322" cy="222" r="25" fill="#3a4048"/><circle cx="322" cy="222" r="10" fill="#d1d5db"/>
+</svg>
