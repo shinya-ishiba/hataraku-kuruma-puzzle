@@ -358,7 +358,6 @@ function onPointerDown(e) {
   e.preventDefault();
   const rect = piece.getBoundingClientRect();
   const trayslot = piece.parentElement;
-  piece.setPointerCapture(e.pointerId);
   piece.style.position = "fixed";
   piece.style.left = rect.left + "px";
   piece.style.top = rect.top + "px";
@@ -376,9 +375,11 @@ function onPointerDown(e) {
     origLeft: rect.left, origTop: rect.top,
   };
 
-  piece.addEventListener("pointermove", onPointerMove);
-  piece.addEventListener("pointerup", onPointerUp);
-  piece.addEventListener("pointercancel", onPointerUp);
+  // ピースを body へ移し pointer-events:none にすると自分自身はイベントを受け取れないので、
+  // 移動・離す判定は window で受ける
+  window.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("pointerup", onPointerUp);
+  window.addEventListener("pointercancel", onPointerUp);
 }
 
 function slotUnder(x, y) {
@@ -400,9 +401,9 @@ function onPointerMove(e) {
 function onPointerUp(e) {
   if (!drag) return;
   const { piece, trayslot } = drag;
-  piece.removeEventListener("pointermove", onPointerMove);
-  piece.removeEventListener("pointerup", onPointerUp);
-  piece.removeEventListener("pointercancel", onPointerUp);
+  window.removeEventListener("pointermove", onPointerMove);
+  window.removeEventListener("pointerup", onPointerUp);
+  window.removeEventListener("pointercancel", onPointerUp);
   document.querySelectorAll(".slot.hover").forEach(s => s.classList.remove("hover"));
 
   const slot = slotUnder(e.clientX, e.clientY);
